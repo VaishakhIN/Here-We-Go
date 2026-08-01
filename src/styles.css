@@ -1,0 +1,193 @@
+@import "tailwindcss";
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ember: var(--ember);
+  --color-film: var(--film);
+  --font-display: "Bodoni Moda", Georgia, serif;
+  --font-sans: "Inter Tight", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  --radius: 0.25rem;
+  --background: oklch(0.16 0.008 60);
+  --foreground: oklch(0.94 0.012 80);
+  --card: oklch(0.2 0.01 60);
+  --card-foreground: oklch(0.94 0.012 80);
+  --popover: oklch(0.2 0.01 60);
+  --popover-foreground: oklch(0.94 0.012 80);
+  --primary: oklch(0.76 0.135 68);
+  --primary-foreground: oklch(0.16 0.008 60);
+  --secondary: oklch(0.26 0.014 55);
+  --secondary-foreground: oklch(0.94 0.012 80);
+  --muted: oklch(0.24 0.012 55);
+  --muted-foreground: oklch(0.66 0.018 70);
+  --accent: oklch(0.42 0.13 22);
+  --accent-foreground: oklch(0.96 0.01 80);
+  --destructive: oklch(0.55 0.2 27);
+  --destructive-foreground: oklch(0.96 0.01 80);
+  --border: oklch(0.3 0.012 60);
+  --input: oklch(0.3 0.012 60);
+  --ring: oklch(0.76 0.135 68);
+  --ember: oklch(0.76 0.135 68);
+  --film: oklch(0.42 0.13 22);
+  --gradient-fade: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in oklab, var(--background) 70%, transparent) 60%,
+    var(--background) 100%
+  );
+  --shadow-cinema: 0 40px 80px -30px oklch(0 0 0 / 0.85);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--ember);
+    color: var(--primary-foreground);
+  }
+}
+
+@utility grain {
+  position: relative;
+}
+
+@utility text-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+@utility cine-frame {
+  position: relative;
+  overflow: hidden;
+  filter: contrast(1.06) saturate(0.92);
+  box-shadow: var(--shadow-cinema);
+}
+
+/*
+ * edge-blend: dissolves an image's outer band (top, bottom, left, right and
+ * all four corners) to full transparency so the section's own background
+ * shows through, while leaving the center ~68% of the image fully opaque.
+ *
+ * Implementation: two independent gradient masks (one horizontal, one
+ * vertical) are intersected. Intersecting two soft-edged rectangles
+ * naturally produces a stronger falloff in the corners (where both
+ * gradients are already attenuated) without any separate corner gradient.
+ * Uses transparency (mask), not opacity, so the sharp subject stays crisp
+ * and only the outer band fades.
+ */
+@utility edge-blend {
+  --edge-blend-x: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.22) 4%,
+    rgba(0, 0, 0, 0.62) 9%,
+    #000 16%,
+    #000 84%,
+    rgba(0, 0, 0, 0.62) 91%,
+    rgba(0, 0, 0, 0.22) 96%,
+    transparent 100%
+  );
+  --edge-blend-y: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.22) 4%,
+    rgba(0, 0, 0, 0.62) 9%,
+    #000 16%,
+    #000 84%,
+    rgba(0, 0, 0, 0.62) 91%,
+    rgba(0, 0, 0, 0.22) 96%,
+    transparent 100%
+  );
+  -webkit-mask-image: var(--edge-blend-x), var(--edge-blend-y);
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-composite: source-over, source-in;
+  mask-image: var(--edge-blend-x), var(--edge-blend-y);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-composite: intersect;
+}
+
+@keyframes cine-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@utility animate-cine-rise {
+  animation: cine-rise 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@utility animate-marquee {
+  animation: marquee 34s linear infinite;
+}
+
+@utility reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@utility reveal-in {
+  opacity: 1;
+  transform: none;
+}
